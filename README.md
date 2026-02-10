@@ -65,38 +65,34 @@ Since the target site requires a login, you must provide your active session coo
 
 ## Usage
 
-### 1. Download a Single Document
+### 1. Configuration (Recommended)
 
-To download a single PDF, provide the URL and your cookie string.
+1.  Create a `config.json` file (you can rename `config.example.json`):
 
-```bash
-python download_pdf.py "https://ksatria.berkarirojk.id/kategori/tahap-2/materi/3" --cookies "YOUR_COPIED_COOKIES"
-```
-
-### 2. Download with a Custom Filename
-
-By default, the script generates a filename from the URL. You can specify your own:
-
-```bash
-python download_pdf.py "https://ksatria.berkarirojk.id/kategori/tahap-2/materi/3" --cookies "YOUR_COPIED_COOKIES" --name "My_Document"
-```
-
-### 3. Batch Download (Multiple Files)
-
-To download multiple documents at once:
-
-1.  Create a text file (e.g., `urls.txt`) with one URL per line:
-
-    ```text
-    https://ksatria.berkarirojk.id/kategori/tahap-2/materi/3
-    https://ksatria.berkarirojk.id/kategori/tahap-2/materi/4
-    https://ksatria.berkarirojk.id/kategori/tahap-2/materi/5
+    ```json
+    {
+      "cookies": "YOUR_COOKIE_STRING_HERE",
+      "urls": ["https://example.com/doc1", "https://example.com/doc2"],
+      "concurrency": 2
+    }
     ```
 
-2.  Run the script with the `--file` argument:
+2.  Run the script:
     ```bash
-    python download_pdf.py --file urls.txt --cookies "YOUR_COPIED_COOKIES"
+    python download_pdf.py
     ```
+    _Optionally specify a different config file:_
+    ```bash
+    python download_pdf.py --config my_config.json
+    ```
+
+### 2. Single Document (Quick Mode)
+
+You can still download a single URL via command line. You must provide cookies either via `--cookies` OR have them in your `config.json`.
+
+```bash
+python download_pdf.py "https://example.com/doc1" --cookies "session=..." --output "mydoc"
+```
 
 ## Troubleshooting
 

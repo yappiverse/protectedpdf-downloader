@@ -1,0 +1,9 @@
+{
+  "cookies": "YOUR_COOKIE_STRING_HERE",
+  "urls": [
+    "https://example.com/document1",
+    "https://example.com/document2",
+    "https://example.com/document2"
+  ],
+  "concurrency": 2
+}
