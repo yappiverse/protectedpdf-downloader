@@ -1,4 +1,5 @@
 .venv
 urls.txt
+failed_urls.txt
 download
 __pycache__
