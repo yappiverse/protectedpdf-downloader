@@ -100,6 +100,18 @@ To download multiple documents at once:
 
 ## Troubleshooting
 
+### 4. Concurrent Downloads (Faster)
+
+You can speed up the process by downloading multiple files at the same time using the `--concurrency` (or `-c`) flag.
+
+```bash
+python download_pdf.py --file urls.txt --cookies "YOUR_COOKIES" --concurrency 3
+```
+
+This will download 3 files at a time. Be careful not to set this too high (e.g., > 5) as it might overload your computer or get you blocked by the site.
+
+## Troubleshooting
+
 - **"Cookie Expired" or redirects to login**: usage login session has timed out. Get a new `document.cookie` string from your browser.
 - **Incomplete PDF**: If the PDF is missing pages, try running it again. The script waits for the page to load, but slow internet connections might require longer wait times (you can adjust `wait_for_timeout` in `src/downloader.py`).
 - **"Playwright not found"**: Ensure you activated your virtual environment (`source .venv/bin/activate`) and ran `pip install playwright`.
