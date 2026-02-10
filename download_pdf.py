@@ -1,7 +1,9 @@
 import argparse
 import asyncio
+from playwright.async_api import async_playwright
 from src.downloader import PDFDownloader
 from src.utils import generate_filename
+from tqdm.asyncio import tqdm
 
 async def main():
     parser = argparse.ArgumentParser(description="Download PDF from protected site.")
@@ -29,24 +31,31 @@ async def main():
         
     print(f"Found {len(urls)} URLs to process. Concurrency: {args.concurrency}")
     
-    sem = asyncio.Semaphore(args.concurrency)
+    async with async_playwright() as p:
+        browser = await p.chromium.launch(headless=True)
+        context = await browser.new_context()
+        
+        sem = asyncio.Semaphore(args.concurrency)
 
-    async def download_with_semaphore(index: int, url: str):
-        async with sem:
-            print(f"\n[{index+1}/{len(urls)}] Starting: {url}")
-            
-            # Determine filename
-            # Only use custom name if processing a single URL
-            custom_name = args.name if len(urls) == 1 else None
-            output_path = generate_filename(url, custom_name)
-            
-            downloader = PDFDownloader(url, args.cookies, output_path)
-            await downloader.download()
-            
-            print(f"[{index+1}/{len(urls)}] Finished: {output_path}")
+        async def download_with_semaphore(index: int, url: str):
+            async with sem:
+                try:
+                    custom_name = args.name if len(urls) == 1 else None
+                    output_path = generate_filename(url, custom_name)
+                    
+                    downloader = PDFDownloader(url, args.cookies, output_path, context=context)
+                    await downloader.download()
+                    
+                except Exception as e:
+                    tqdm.write(f"Error downloading {url}: {e}")
+                    with open("failed_urls.txt", "a") as f:
+                        f.write(f"{url}\n")
 
-    tasks = [download_with_semaphore(i, url) for i, url in enumerate(urls)]
-    await asyncio.gather(*tasks)
+        tasks = [download_with_semaphore(i, url) for i, url in enumerate(urls)]
+        
+        await tqdm.gather(*tasks, desc="Downloading PDFs", unit="file")
+        
+        await browser.close()
 
 if __name__ == "__main__":
     asyncio.run(main())
