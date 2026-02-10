@@ -9,6 +9,7 @@ async def main():
     parser.add_argument("--file", "-f", help="Path to a file containing a list of URLs")
     parser.add_argument("--cookies", help="Cookie string from browser", required=True)
     parser.add_argument("--name", help="Custom output filename (optional, only for single URL)")
+    parser.add_argument("--concurrency", "-c", type=int, default=1, help="Number of concurrent downloads (default: 1)")
     
     args = parser.parse_args()
     
@@ -26,22 +27,26 @@ async def main():
     elif args.url:
         urls.append(args.url)
         
-    print(f"Found {len(urls)} URLs to process.")
+    print(f"Found {len(urls)} URLs to process. Concurrency: {args.concurrency}")
     
-    for i, url in enumerate(urls):
-        print(f"\n[{i+1}/{len(urls)}] Processing: {url}")
-        
-        # Determine filename
-        # Only use custom name if processing a single URL
-        custom_name = args.name if len(urls) == 1 else None
-        output_path = generate_filename(url, custom_name)
-        
-        downloader = PDFDownloader(url, args.cookies, output_path)
-        await downloader.download()
-        
-        if i < len(urls) - 1:
-            print("Waiting 2 seconds before next download...")
-            await asyncio.sleep(2)
+    sem = asyncio.Semaphore(args.concurrency)
+
+    async def download_with_semaphore(index: int, url: str):
+        async with sem:
+            print(f"\n[{index+1}/{len(urls)}] Starting: {url}")
+            
+            # Determine filename
+            # Only use custom name if processing a single URL
+            custom_name = args.name if len(urls) == 1 else None
+            output_path = generate_filename(url, custom_name)
+            
+            downloader = PDFDownloader(url, args.cookies, output_path)
+            await downloader.download()
+            
+            print(f"[{index+1}/{len(urls)}] Finished: {output_path}")
+
+    tasks = [download_with_semaphore(i, url) for i, url in enumerate(urls)]
+    await asyncio.gather(*tasks)
 
 if __name__ == "__main__":
     asyncio.run(main())
